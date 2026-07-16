@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340">
+  <rect width="720" height="340" fill="#0b0f14"/>
+  <text x="36" y="36" fill="#e4e4e7" font-family="system-ui,sans-serif" font-size="18" font-weight="600">Signal compression (bulk dry run)</text>
+  <text x="36" y="58" fill="#71717a" font-family="system-ui,sans-serif" font-size="12">API units → structured war-room output</text>
+  <!-- funnel trapezoids as rects narrowing -->
+  <polygon points="80,80 640,80 600,120 120,120" fill="#1e3a5f"/>
+  <text x="360" y="105" text-anchor="middle" fill="#7dd3fc" font-family="system-ui,sans-serif" font-size="13">X Recent Search · ~269 posts fetched</text>
+  <polygon points="120,130 600,130 560,170 160,170" fill="#164e63"/>
+  <text x="360" y="155" text-anchor="middle" fill="#67e8f9" font-family="system-ui,sans-serif" font-size="13">Ingested · ~268 (near-dupes skipped)</text>
+  <polygon points="160,180 560,180 500,220 220,220" fill="#115e59"/>
+  <text x="360" y="205" text-anchor="middle" fill="#5eead4" font-family="system-ui,sans-serif" font-size="13">Bug-shaped incidents · clustered</text>
+  <polygon points="220,230 500,230 440,270 280,270" fill="#14532d"/>
+  <text x="360" y="255" text-anchor="middle" fill="#86efac" font-family="system-ui,sans-serif" font-size="13">Evidence / game-breaking ranked</text>
+  <polygon points="280,280 440,280 400,320 320,320" fill="#065f46"/>
+  <text x="360" y="305" text-anchor="middle" fill="#a7f3d0" font-family="system-ui,sans-serif" font-size="13">Actionable P0 themes for hotfix</text>
+</svg>

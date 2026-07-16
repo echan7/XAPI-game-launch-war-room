@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360">
+  <rect width="720" height="360" fill="#0b0f14"/>
+  <text x="36" y="36" fill="#e4e4e7" font-family="system-ui,sans-serif" font-size="18" font-weight="600">Illustrative: API cost vs. retained-player value</text>
+  <text x="36" y="58" fill="#71717a" font-family="system-ui,sans-serif" font-size="12">Early-dev X usage (~$2) vs. worked example A (~$5,600 retained value)</text>
+  <!-- axes -->
+  <line x1="80" y1="300" x2="680" y2="300" stroke="#3f3f46" stroke-width="2"/>
+  <line x1="80" y1="90" x2="80" y2="300" stroke="#3f3f46" stroke-width="2"/>
+  <!-- bar 1 cost ~2 dollars - tiny -->
+  <rect x="160" y="292" width="100" height="8" fill="#38bdf8" rx="3"/>
+  <text x="210" y="285" text-anchor="middle" fill="#7dd3fc" font-family="system-ui,sans-serif" font-size="13">~$2</text>
+  <text x="210" y="322" text-anchor="middle" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="12">X API credits</text>
+  <text x="210" y="338" text-anchor="middle" fill="#52525b" font-family="system-ui,sans-serif" font-size="11">(bulk dry run)</text>
+  <!-- bar 2 value 5600 - scale: max height 200 for 5600 -->
+  <rect x="420" y="100" width="100" height="200" fill="#34d399" rx="3"/>
+  <text x="470" y="92" text-anchor="middle" fill="#6ee7b7" font-family="system-ui,sans-serif" font-size="13">~$5,600</text>
+  <text x="470" y="322" text-anchor="middle" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="12">Retained value</text>
+  <text x="470" y="338" text-anchor="middle" fill="#52525b" font-family="system-ui,sans-serif" font-size="11">(example A, illustrative)</text>
+  <text x="36" y="350" fill="#52525b" font-family="system-ui,sans-serif" font-size="10">Not to perfect linear scale for the tiny bar — cost is ~0.04% of example retained value.</text>
+</svg>
