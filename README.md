@@ -97,13 +97,15 @@ cp .env.example .env
 ## Walkthrough (~5 minutes)
 
 1. **Reset + load** — Palworld 1.0 fixture storm fills the board  
-2. Open a **critical** incident (e.g. save wipe / crash) — platform + severity  
+2. Open **issue groups** — priority (P0–P3), sentiment, media/evidence  
 3. **Re-ingest** — **Dupes skipped** climb (idempotency)  
 4. Open **DLQ** — forced failure canary; **Reprocess** → recovers  
-5. (Optional) **Live pull** — same pipeline, `source: x_api` badges  
-6. **QA triage lab** — pick a cluster → LLM reproduction pack  
+5. **Live (~30)** or **Dry run 500** — real X data  
+6. **Poll stream** — near-realtime pull via `since_id`  
+7. **QA triage lab** — priority queue → LLM repro → draft reply → export  
+8. **Ops** — X usage, CSAT proxy, pre/post sentiment snapshots, author enrich  
 
-Studios already live on X on launch day; this turns the firehose into triage and actionable QA.
+Studios already live on X on launch day; this turns the firehose into triage, priority, and actionable QA.
 
 ---
 
@@ -117,13 +119,13 @@ src/components/WarRoom.tsx   # Live board UI
 data/war-room.db             # SQLite (gitignored, created at runtime)
 ```
 
-### QA triage lab
+### Product surfaces
 
-Open **[http://localhost:3000/triage](http://localhost:3000/triage)** (or **QA triage lab** from the war room).
-
-- Lists **high-signal** bug clusters from X aggregation  
-- Generates an **LLM reproduction guide** (steps, expected/actual, debug questions)  
-- Cached per cluster; **Regen with LLM** to refresh  
+| Page | URL | Purpose |
+|------|-----|---------|
+| War room | http://localhost:3000 | Ingest, groups, priority, poll-stream |
+| **QA triage lab** | http://localhost:3000/triage | Priority queue, LLM repro, drafts, threads |
+| **Ops** | http://localhost:3000/ops | Usage, CSAT, snapshots, author enrich |
 
 ### Useful endpoints
 
@@ -131,10 +133,20 @@ Open **[http://localhost:3000/triage](http://localhost:3000/triage)** (or **QA t
 |--------|------|-------------|
 | `GET` | `/api/board` | Stats + posts + incidents + DLQ |
 | `POST` | `/api/ingest/fixtures` | Body: `{ "reset": true }` optional |
-| `POST` | `/api/ingest/live` | X Recent Search. Body: `{ maxResults?, classify?, clear? }` (e.g. 30 live, 500 dry run) |
-| `POST` | `/api/dlq/reprocess` | Body: `{ "id": "<dlq id>" }` |
-| `GET` | `/api/triage` | High-signal clusters for QA lab |
-| `POST` | `/api/triage/repro` | Body: `{ "groupId", "refresh?" }` → repro guide |
+| `POST` | `/api/ingest/live` | Recent Search `{ maxResults?, classify?, clear? }` |
+| `POST` | `/api/ingest/poll` | Near-realtime poll (`since_id` cursor) |
+| `POST` | `/api/dlq/reprocess` | Body: `{ "id" }` |
+| `POST` | `/api/dlq/reprocess-all` | Recover all open DLQ (mock fallback) |
+| `GET` | `/api/triage` | Priority-ranked clusters |
+| `POST` | `/api/triage/repro` | `{ "groupId", "refresh?" }` → repro guide |
+| `POST` | `/api/comms/draft` | Tone-matched reply draft (not posted) |
+| `GET` | `/api/conversation?id=` | Conversation expand |
+| `POST` | `/api/authors/enrich` | Users lookup → creator flags |
+| `GET` | `/api/export` | JSON/CSV incident pack |
+| `GET` | `/api/usage` | X project usage |
+| `GET` | `/api/ops` | Ops dashboard payload |
+| `POST` | `/api/sentiment/snapshot` | Save pre/post-hotfix snapshot |
+| `POST` | `/api/feedback` | false_positive / confirmed |
 
 ---
 
@@ -147,27 +159,18 @@ Open **[http://localhost:3000/triage](http://localhost:3000/triage)** (or **QA t
 
 ---
 
-## Business impact (API credits → retention / revenue)
+## Docs
 
-See **[docs/BUSINESS_IMPACT.md](./docs/BUSINESS_IMPACT.md)** for:
-
-- Measured X API usage from early development  
-- Illustrative ROI (launch P0 → retention → revenue)  
-- Why X credits can **support studio revenue** and sustained API adoption  
-
-## Triage Lab growth (sentiment → product scale)
-
-See **[docs/TRIAGE_LAB.md](./docs/TRIAGE_LAB.md)** for:
-
-- How the QA Triage Lab works today  
-- Growth roadmap powered by **tweet sentiment** (priority, lifecycle, segments)  
-- How better triage drives multi-title adoption and X API usage  
+| Doc | Contents |
+|-----|----------|
+| **[docs/TRIAGE_LAB.md](./docs/TRIAGE_LAB.md)** | Triage lab, sentiment growth, shipped features, roadmap |
+| **[docs/BUSINESS_IMPACT.md](./docs/BUSINESS_IMPACT.md)** | API credits vs retention / revenue models |
 
 ## Notes
 
 - Fixture posts are **synthetic** for offline development and reliability tests (scripted bug/DLQ/retry cases). They are not real X accounts.
-- Live mode uses official **X API v2 Recent Search** when configured.
-- v1 is a focused live-ops + QA triage app (local-first); multi-tenant SaaS is a later milestone—see roadmap in docs.
+- Live mode uses official **X API v2 Recent Search** when configured; **poll-stream** uses `since_id` for near-realtime without a long-lived filtered stream worker.
+- Local-first SQLite app; multi-tenant SaaS remains a later milestone.
 
 ---
 

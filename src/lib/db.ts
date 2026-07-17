@@ -67,6 +67,40 @@ function migrate(database: Database.Database) {
       value TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS authors (
+      author_id TEXT PRIMARY KEY,
+      username TEXT,
+      name TEXT,
+      followers_count INTEGER DEFAULT 0,
+      verified INTEGER DEFAULT 0,
+      description TEXT,
+      is_creator INTEGER DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sentiment_snapshots (
+      id TEXT PRIMARY KEY,
+      label TEXT NOT NULL,
+      payload_json TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS feedback (
+      id TEXT PRIMARY KEY,
+      group_id TEXT,
+      tweet_id TEXT,
+      kind TEXT NOT NULL,
+      note TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS accepted_repros (
+      fingerprint TEXT PRIMARY KEY,
+      group_id TEXT,
+      guide_json TEXT NOT NULL,
+      accepted_at TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_posts_status ON posts(status);
     CREATE INDEX IF NOT EXISTS idx_posts_category ON posts(category);
     CREATE INDEX IF NOT EXISTS idx_incidents_severity ON incidents(severity);
@@ -131,6 +165,8 @@ export function resetDb() {
     DELETE FROM incidents;
     DELETE FROM posts;
     DELETE FROM meta;
+    DELETE FROM feedback;
+    DELETE FROM sentiment_snapshots;
   `);
 }
 

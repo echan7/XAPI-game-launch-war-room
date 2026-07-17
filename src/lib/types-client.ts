@@ -126,4 +126,13 @@ export interface EnrichedGroup {
   summary: string;
   incidents: Incident[];
   insight: GroupInsight;
+  /** Priority queue fields (from enrich-groups) */
+  priority?: number;
+  priority_label?: string;
+  priority_reasons?: string[];
+  anger?: number;
+  max_followers?: number;
+  creator_count?: number;
+  anger_velocity?: number;
+  platform_segments?: Record<string, number>;
 }

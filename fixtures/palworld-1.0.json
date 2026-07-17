@@ -3,9 +3,12 @@
     "game": "Palworld",
     "event": "1.0 Release / Update",
     "note": "Synthetic posts for offline demo. Not real X users or posts.",
-    "idempotency_demo": "tweet ids pw1k_dupe_a and the second entry share intent — re-ingest of same id is skipped",
+    "count_hint": "~55 posts across bugs, sentiment, features, creators + reliability demos",
+    "idempotency_demo": "Re-ingest same tweet ids → duplicates_skipped",
+    "near_dupe_demo": "pw1k_bug_crash_pc_001b is near-identical body from same author (different id)",
     "dlq_demo": "pw1k_dlq_force forces classification failure",
-    "retry_demo": "pw1k_retry_then_ok fails first attempts then succeeds on reprocess after hooks cleared"
+    "retry_demo": "pw1k_retry_then_ok fails first attempts then succeeds on reprocess",
+    "media_demo": "Several bugs include has_video / has_photo for evidence ranking"
   },
   "tweets": [
     {
@@ -15,7 +18,52 @@
       "author_username": "ranch_runner",
       "author_name": "Ranch Runner",
       "created_at": "2026-07-15T18:02:11.000Z",
-      "public_metrics": { "like_count": 842, "retweet_count": 210, "reply_count": 95 }
+      "public_metrics": { "like_count": 842, "retweet_count": 210, "reply_count": 95 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
+    },
+    {
+      "id": "pw1k_bug_crash_pc_001b",
+      "text": "Palworld 1.0 hard crashes to desktop every time I open the Pal box on PC (RTX 4070). Unplayable after the update. #Palworld",
+      "author_id": "10001",
+      "author_username": "ranch_runner",
+      "author_name": "Ranch Runner",
+      "created_at": "2026-07-15T18:03:40.000Z",
+      "public_metrics": { "like_count": 12, "retweet_count": 0, "reply_count": 1 }
+    },
+    {
+      "id": "pw1k_bug_crash_pc_019",
+      "text": "Confirmed on PC Steam: Palworld 1.0 CTD when opening inventory / Pal box. Event Viewer shows access violation in Palworld-Win64-Shipping.exe. Repro 100%.",
+      "author_id": "10021",
+      "author_username": "crashdump_chris",
+      "author_name": "Crashdump Chris",
+      "created_at": "2026-07-15T19:04:00.000Z",
+      "public_metrics": { "like_count": 612, "retweet_count": 140, "reply_count": 78 },
+      "has_photo": true,
+      "has_media": true,
+      "media_types": ["photo"]
+    },
+    {
+      "id": "pw1k_bug_crash_pc_020",
+      "text": "My PC also hard crashes opening the Pal box after Palworld 1.0. 7800X3D + 4080, latest NVIDIA drivers. Please hotfix this Pocketpair.",
+      "author_id": "10022",
+      "author_username": "silicon_shepherd",
+      "author_name": "Silicon Shepherd",
+      "created_at": "2026-07-15T19:12:18.000Z",
+      "public_metrics": { "like_count": 334, "retweet_count": 41, "reply_count": 29 }
+    },
+    {
+      "id": "pw1k_bug_crash_pc_021",
+      "text": "Video of the Palworld 1.0 Pal box crash on PC — opens inventory → black frame → desktop. Happens every single time.",
+      "author_id": "10023",
+      "author_username": "bug_recorder",
+      "author_name": "Bug Recorder",
+      "created_at": "2026-07-15T19:20:05.000Z",
+      "public_metrics": { "like_count": 1900, "retweet_count": 520, "reply_count": 210 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
     },
     {
       "id": "pw1k_bug_xbox_002",
@@ -24,7 +72,28 @@
       "author_username": "sphere_stacker",
       "author_name": "Sphere Stacker",
       "created_at": "2026-07-15T18:05:44.000Z",
-      "public_metrics": { "like_count": 501, "retweet_count": 88, "reply_count": 120 }
+      "public_metrics": { "like_count": 501, "retweet_count": 88, "reply_count": 120 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
+    },
+    {
+      "id": "pw1k_bug_xbox_022",
+      "text": "Series S multiplayer desync in Palworld 1.0 is wild — my friend sees me floating, pals duplicate items. Same session for ~12 min then chaos.",
+      "author_id": "10024",
+      "author_username": "split_screen_sam",
+      "author_name": "Split Screen Sam",
+      "created_at": "2026-07-15T19:28:11.000Z",
+      "public_metrics": { "like_count": 288, "retweet_count": 36, "reply_count": 54 }
+    },
+    {
+      "id": "pw1k_bug_xbox_023",
+      "text": "Xbox Game Pass Palworld 1.0: inventory desync after multiplayer hop. Lost a legendary sphere. Softlock until I rejoin.",
+      "author_id": "10025",
+      "author_username": "gp_gamer_gia",
+      "author_name": "GP Gamer Gia",
+      "created_at": "2026-07-15T19:35:40.000Z",
+      "public_metrics": { "like_count": 441, "retweet_count": 67, "reply_count": 91 }
     },
     {
       "id": "pw1k_bug_ps5_003",
@@ -33,7 +102,31 @@
       "author_username": "dualsense_dave",
       "author_name": "DualSense Dave",
       "created_at": "2026-07-15T18:08:02.000Z",
-      "public_metrics": { "like_count": 320, "retweet_count": 64, "reply_count": 41 }
+      "public_metrics": { "like_count": 320, "retweet_count": 64, "reply_count": 41 },
+      "has_photo": true,
+      "has_media": true,
+      "media_types": ["photo"]
+    },
+    {
+      "id": "pw1k_bug_ps5_024",
+      "text": "PS5 Palworld 1.0 stuck on title logo, music loops, no menu. Only fix is full power cycle. Unplayable on launch night.",
+      "author_id": "10026",
+      "author_username": "sony_side_quest",
+      "author_name": "Sony Side Quest",
+      "created_at": "2026-07-15T19:41:00.000Z",
+      "public_metrics": { "like_count": 705, "retweet_count": 155, "reply_count": 88 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
+    },
+    {
+      "id": "pw1k_bug_ps5_025",
+      "text": "Same PS5 title screen freeze after Palworld 1.0 update here. Disk version + PS Plus cloud save. Please look into this.",
+      "author_id": "10027",
+      "author_username": "platinum_pal",
+      "author_name": "Platinum Pal",
+      "created_at": "2026-07-15T19:48:22.000Z",
+      "public_metrics": { "like_count": 156, "retweet_count": 19, "reply_count": 22 }
     },
     {
       "id": "pw1k_bug_deck_004",
@@ -42,7 +135,28 @@
       "author_username": "deckbound",
       "author_name": "Deckbound",
       "created_at": "2026-07-15T18:12:30.000Z",
-      "public_metrics": { "like_count": 1102, "retweet_count": 301, "reply_count": 156 }
+      "public_metrics": { "like_count": 1102, "retweet_count": 301, "reply_count": 156 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
+    },
+    {
+      "id": "pw1k_bug_deck_026",
+      "text": "Steam Deck LCD also black screens on Palworld 1.0 launch. Proton Experimental, verified files. Audio loop, no video.",
+      "author_id": "10028",
+      "author_username": "handheld_hana",
+      "author_name": "Handheld Hana",
+      "created_at": "2026-07-15T19:55:10.000Z",
+      "public_metrics": { "like_count": 890, "retweet_count": 210, "reply_count": 133 }
+    },
+    {
+      "id": "pw1k_bug_deck_027",
+      "text": "Workaround? Palworld 1.0 black screen on Steam Deck — tried GE-Proton and still black. Only audio. Need a hotfix.",
+      "author_id": "10029",
+      "author_username": "proton_pete",
+      "author_name": "Proton Pete",
+      "created_at": "2026-07-15T20:02:44.000Z",
+      "public_metrics": { "like_count": 412, "retweet_count": 88, "reply_count": 67 }
     },
     {
       "id": "pw1k_bug_save_005",
@@ -51,7 +165,31 @@
       "author_username": "guild_admin_jen",
       "author_name": "Guild Admin Jen",
       "created_at": "2026-07-15T18:15:01.000Z",
-      "public_metrics": { "like_count": 4200, "retweet_count": 1800, "reply_count": 640 }
+      "public_metrics": { "like_count": 4200, "retweet_count": 1800, "reply_count": 640 },
+      "has_photo": true,
+      "has_media": true,
+      "media_types": ["photo"]
+    },
+    {
+      "id": "pw1k_bug_save_028",
+      "text": "Dedicated server Palworld 1.0 update corrupted our 400hr world. PW-1044 on load, softlock. Backups from before update still work.",
+      "author_id": "10030",
+      "author_username": "server_steward",
+      "author_name": "Server Steward",
+      "created_at": "2026-07-15T20:10:00.000Z",
+      "public_metrics": { "like_count": 2800, "retweet_count": 990, "reply_count": 410 },
+      "has_photo": true,
+      "has_media": true,
+      "media_types": ["photo"]
+    },
+    {
+      "id": "pw1k_bug_save_029",
+      "text": "Our guild lost the whole island after Palworld 1.0 dedicated update. Softlock + PW-1044. This is game-breaking data loss.",
+      "author_id": "10031",
+      "author_username": "raid_lead_rio",
+      "author_name": "Raid Lead Rio",
+      "created_at": "2026-07-15T20:18:33.000Z",
+      "public_metrics": { "like_count": 1500, "retweet_count": 440, "reply_count": 290 }
     },
     {
       "id": "pw1k_bug_login_006",
@@ -61,6 +199,216 @@
       "author_name": "Nightshift",
       "created_at": "2026-07-15T18:18:22.000Z",
       "public_metrics": { "like_count": 277, "retweet_count": 40, "reply_count": 33 }
+    },
+    {
+      "id": "pw1k_bug_login_030",
+      "text": "Palworld 1.0 multiplayer stuck on Connecting to server forever on PC. Solo works. Friends list spins. Launch day servers?",
+      "author_id": "10032",
+      "author_username": "queue_quincy",
+      "author_name": "Queue Quincy",
+      "created_at": "2026-07-15T20:25:01.000Z",
+      "public_metrics": { "like_count": 520, "retweet_count": 71, "reply_count": 104 }
+    },
+    {
+      "id": "pw1k_bug_login_031",
+      "text": "Still can't join multiplayer after Palworld 1.0 — Connecting to server hangs 15+ minutes. PC Steam, verified files.",
+      "author_id": "10033",
+      "author_username": "co_op_casey",
+      "author_name": "Co-op Casey",
+      "created_at": "2026-07-15T20:31:15.000Z",
+      "public_metrics": { "like_count": 198, "retweet_count": 24, "reply_count": 41 }
+    },
+    {
+      "id": "pw1k_bug_fps_014",
+      "text": "Palworld 1.0 FPS stutter in dens on PC even on low settings. Not a full crash but the glitch makes combat rough.",
+      "author_id": "10014",
+      "author_username": "frame_chaser",
+      "author_name": "Frame Chaser",
+      "created_at": "2026-07-15T18:44:33.000Z",
+      "public_metrics": { "like_count": 198, "retweet_count": 22, "reply_count": 31 }
+    },
+    {
+      "id": "pw1k_bug_fps_032",
+      "text": "Palworld 1.0 huge FPS drops near bases on PC (RTX 3080). Was 60 stable in EA, now hitching every 3 seconds.",
+      "author_id": "10034",
+      "author_username": "benchmark_ben",
+      "author_name": "Benchmark Ben",
+      "created_at": "2026-07-15T20:38:00.000Z",
+      "public_metrics": { "like_count": 367, "retweet_count": 48, "reply_count": 55 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
+    },
+    {
+      "id": "pw1k_bug_fps_033",
+      "text": "PC performance regression in Palworld 1.0 dens — stutter + frame time spikes. Repro with MSI Afterburner overlay in clip.",
+      "author_id": "10035",
+      "author_username": "latency_lin",
+      "author_name": "Latency Lin",
+      "created_at": "2026-07-15T20:45:22.000Z",
+      "public_metrics": { "like_count": 241, "retweet_count": 33, "reply_count": 28 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
+    },
+    {
+      "id": "pw1k_bug_xbox_015",
+      "text": "Game Pass Xbox: after Palworld 1.0 update, pals won't assign to mining. Broken AI pathing near the ore node.",
+      "author_id": "10015",
+      "author_username": "ore_overlord",
+      "author_name": "Ore Overlord",
+      "created_at": "2026-07-15T18:48:01.000Z",
+      "public_metrics": { "like_count": 455, "retweet_count": 77, "reply_count": 52 }
+    },
+    {
+      "id": "pw1k_bug_ai_034",
+      "text": "Palworld 1.0 work AI broken on Xbox — pals walk in circles at mining nodes, never start. Base production stopped.",
+      "author_id": "10036",
+      "author_username": "base_boss_bea",
+      "author_name": "Base Boss Bea",
+      "created_at": "2026-07-15T20:52:00.000Z",
+      "public_metrics": { "like_count": 610, "retweet_count": 92, "reply_count": 70 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
+    },
+    {
+      "id": "pw1k_bug_ai_035",
+      "text": "PC too: after Palworld 1.0, transport pals stuck pathing into walls. Assign works but they never deliver.",
+      "author_id": "10037",
+      "author_username": "logistics_lou",
+      "author_name": "Logistics Lou",
+      "created_at": "2026-07-15T20:59:11.000Z",
+      "public_metrics": { "like_count": 290, "retweet_count": 31, "reply_count": 44 }
+    },
+    {
+      "id": "pw1k_bug_ps5_018",
+      "text": "PS5 Palworld 1.0: random disconnect from multiplayer sessions, error code PW-2201. Happens mid-fight.",
+      "author_id": "10020",
+      "author_username": "lagspike_leo",
+      "author_name": "Lagspike Leo",
+      "created_at": "2026-07-15T19:01:27.000Z",
+      "public_metrics": { "like_count": 266, "retweet_count": 35, "reply_count": 48 }
+    },
+    {
+      "id": "pw1k_bug_dc_036",
+      "text": "Getting PW-2201 disconnects constantly on PS5 multiplayer after Palworld 1.0. Mid-raid, every 15–20 min.",
+      "author_id": "10038",
+      "author_username": "raid_wipe_ray",
+      "author_name": "Raid Wipe Ray",
+      "created_at": "2026-07-15T21:05:00.000Z",
+      "public_metrics": { "like_count": 388, "retweet_count": 52, "reply_count": 61 }
+    },
+    {
+      "id": "pw1k_bug_dc_037",
+      "text": "Palworld 1.0 PS5 multiplayer kicks with error PW-2201. Solo fine. NAT open. This is a server bug right?",
+      "author_id": "10039",
+      "author_username": "nat_type_nina",
+      "author_name": "NAT Type Nina",
+      "created_at": "2026-07-15T21:11:40.000Z",
+      "public_metrics": { "like_count": 174, "retweet_count": 21, "reply_count": 36 }
+    },
+    {
+      "id": "pw1k_bug_audio_038",
+      "text": "Palworld 1.0 audio bug on PC: after 30 min music cuts out and SFX crackle. Restart fixes temporarily. Anyone?",
+      "author_id": "10040",
+      "author_username": "ears_of_steel",
+      "author_name": "Ears of Steel",
+      "created_at": "2026-07-15T21:18:00.000Z",
+      "public_metrics": { "like_count": 132, "retweet_count": 14, "reply_count": 27 }
+    },
+    {
+      "id": "pw1k_bug_audio_039",
+      "text": "Confirmed audio glitch in Palworld 1.0 on PC — silence then crackling SFX after long sessions. Repro with clip.",
+      "author_id": "10041",
+      "author_username": "mixdown_max",
+      "author_name": "Mixdown Max",
+      "created_at": "2026-07-15T21:24:15.000Z",
+      "public_metrics": { "like_count": 98, "retweet_count": 11, "reply_count": 19 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
+    },
+    {
+      "id": "pw1k_bug_controller_040",
+      "text": "Palworld 1.0 DualSense on PC: right stick look inverted after update and can't rebind. Game-breaking for controller players.",
+      "author_id": "10042",
+      "author_username": "stick_drift_sam",
+      "author_name": "Stick Drift Sam",
+      "created_at": "2026-07-15T21:30:00.000Z",
+      "public_metrics": { "like_count": 220, "retweet_count": 38, "reply_count": 45 }
+    },
+    {
+      "id": "pw1k_bug_controller_041",
+      "text": "Xbox controller on PC Steam: Palworld 1.0 ignores custom bindings after 1.0. Camera inverted, sprint stuck. Bug.",
+      "author_id": "10043",
+      "author_username": "bind_menu_bry",
+      "author_name": "Bind Menu Bry",
+      "created_at": "2026-07-15T21:36:22.000Z",
+      "public_metrics": { "like_count": 165, "retweet_count": 22, "reply_count": 31 }
+    },
+    {
+      "id": "pw1k_bug_mem_042",
+      "text": "Palworld 1.0 memory leak on PC dedicated? RAM climbs to 32GB overnight then process dies. Log shows OOM before crash.",
+      "author_id": "10044",
+      "author_username": "host_ops_hugo",
+      "author_name": "Host Ops Hugo",
+      "created_at": "2026-07-15T21:42:00.000Z",
+      "public_metrics": { "like_count": 740, "retweet_count": 190, "reply_count": 88 },
+      "has_photo": true,
+      "has_media": true,
+      "media_types": ["photo"]
+    },
+    {
+      "id": "pw1k_bug_mem_043",
+      "text": "Our Palworld 1.0 dedicated server RAM leak is real — 8h uptime → 28GB → crash. Need a memory hotfix for hosts.",
+      "author_id": "10045",
+      "author_username": "uptime_uma",
+      "author_name": "Uptime Uma",
+      "created_at": "2026-07-15T21:49:30.000Z",
+      "public_metrics": { "like_count": 510, "retweet_count": 120, "reply_count": 64 }
+    },
+    {
+      "id": "pw1k_bug_trade_044",
+      "text": "Palworld 1.0 freezes when opening the black marketeer UI on PC. Have to force quit. Softlock every visit.",
+      "author_id": "10046",
+      "author_username": "sphere_shopper",
+      "author_name": "Sphere Shopper",
+      "created_at": "2026-07-15T21:55:00.000Z",
+      "public_metrics": { "like_count": 305, "retweet_count": 49, "reply_count": 38 },
+      "has_video": true,
+      "has_media": true,
+      "media_types": ["video"]
+    },
+    {
+      "id": "pw1k_bug_trade_045",
+      "text": "Same black marketeer freeze in Palworld 1.0 on Xbox Series X. UI opens, freezes, need full restart.",
+      "author_id": "10047",
+      "author_username": "vendor_vex",
+      "author_name": "Vendor Vex",
+      "created_at": "2026-07-15T22:01:12.000Z",
+      "public_metrics": { "like_count": 188, "retweet_count": 27, "reply_count": 25 }
+    },
+    {
+      "id": "pw1k_bug_cloud_046",
+      "text": "Xbox cloud save conflict after Palworld 1.0 — forced to pick broken save, lost progress. Softlock on continue.",
+      "author_id": "10048",
+      "author_username": "cloud_carla",
+      "author_name": "Cloud Carla",
+      "created_at": "2026-07-15T22:08:00.000Z",
+      "public_metrics": { "like_count": 920, "retweet_count": 210, "reply_count": 175 },
+      "has_photo": true,
+      "has_media": true,
+      "media_types": ["photo"]
+    },
+    {
+      "id": "pw1k_bug_breed_047",
+      "text": "Palworld 1.0 breeding farm UI: select two pals → Confirm does nothing on PC. Can't start eggs. Regression from EA.",
+      "author_id": "10049",
+      "author_username": "egg_timer_ed",
+      "author_name": "Egg Timer Ed",
+      "created_at": "2026-07-15T22:14:40.000Z",
+      "public_metrics": { "like_count": 402, "retweet_count": 66, "reply_count": 58 }
     },
     {
       "id": "pw1k_sentiment_007",
@@ -90,6 +438,51 @@
       "public_metrics": { "like_count": 410, "retweet_count": 18, "reply_count": 27 }
     },
     {
+      "id": "pw1k_sentiment_016",
+      "text": "Palworld going 1.0 is wild. From early access chaos to full release energy. Proud of this community.",
+      "author_id": "10018",
+      "author_username": "longtime_tamer",
+      "author_name": "Longtime Tamer",
+      "created_at": "2026-07-15T18:55:40.000Z",
+      "public_metrics": { "like_count": 1200, "retweet_count": 140, "reply_count": 50 }
+    },
+    {
+      "id": "pw1k_sentiment_048",
+      "text": "Loving the new 1.0 pals and story beats. Once the crash hotfix lands this is an easy recommend.",
+      "author_id": "10050",
+      "author_username": "hopeful_herder",
+      "author_name": "Hopeful Herder",
+      "created_at": "2026-07-15T22:20:00.000Z",
+      "public_metrics": { "like_count": 560, "retweet_count": 32, "reply_count": 18 }
+    },
+    {
+      "id": "pw1k_sentiment_049",
+      "text": "Furious about Palworld 1.0 dedicated wipe. Months of progress gone. Fix saves before anything else.",
+      "author_id": "10051",
+      "author_username": "burned_builder",
+      "author_name": "Burned Builder",
+      "created_at": "2026-07-15T22:26:10.000Z",
+      "public_metrics": { "like_count": 2100, "retweet_count": 680, "reply_count": 340 }
+    },
+    {
+      "id": "pw1k_sentiment_050",
+      "text": "Mixed on Palworld 1.0 — content is great, stability is rough on launch night. Holding off multiplayer until hotfix.",
+      "author_id": "10052",
+      "author_username": "cautious_catcher",
+      "author_name": "Cautious Catcher",
+      "created_at": "2026-07-15T22:32:00.000Z",
+      "public_metrics": { "like_count": 330, "retweet_count": 21, "reply_count": 46 }
+    },
+    {
+      "id": "pw1k_sentiment_051",
+      "text": "Relieved they shipped 1.0 with crossplay improvements. Bugs exist but the foundation feels solid.",
+      "author_id": "10053",
+      "author_username": "day1_defender",
+      "author_name": "Day1 Defender",
+      "created_at": "2026-07-15T22:38:45.000Z",
+      "public_metrics": { "like_count": 440, "retweet_count": 28, "reply_count": 19 }
+    },
+    {
       "id": "pw1k_feature_010",
       "text": "Feature request for Palworld 1.0: please add a QoL sort filter for working pals by skill. Base management is rough at scale.",
       "author_id": "10010",
@@ -106,6 +499,42 @@
       "author_name": "Map Marker Mia",
       "created_at": "2026-07-15T18:31:55.000Z",
       "public_metrics": { "like_count": 670, "retweet_count": 90, "reply_count": 44 }
+    },
+    {
+      "id": "pw1k_feature_017",
+      "text": "Please add cross-progression for Palworld 1.0 between Steam and Xbox. Would be a huge feature for my group.",
+      "author_id": "10019",
+      "author_username": "crossplay_carly",
+      "author_name": "Crossplay Carly",
+      "created_at": "2026-07-15T18:58:03.000Z",
+      "public_metrics": { "like_count": 3100, "retweet_count": 560, "reply_count": 280 }
+    },
+    {
+      "id": "pw1k_feature_052",
+      "text": "Feature request: server-side admin tools for Palworld 1.0 dedicated — ban, rollback, player list. Hosts need QoL.",
+      "author_id": "10054",
+      "author_username": "admin_tools_ari",
+      "author_name": "Admin Tools Ari",
+      "created_at": "2026-07-15T22:44:00.000Z",
+      "public_metrics": { "like_count": 880, "retweet_count": 150, "reply_count": 72 }
+    },
+    {
+      "id": "pw1k_feature_053",
+      "text": "Please add a photo mode in Palworld 1.0. Would be nice for showcasing bases and new pals.",
+      "author_id": "10055",
+      "author_username": "scenic_shutter",
+      "author_name": "Scenic Shutter",
+      "created_at": "2026-07-15T22:50:20.000Z",
+      "public_metrics": { "like_count": 1200, "retweet_count": 200, "reply_count": 95 }
+    },
+    {
+      "id": "pw1k_feature_054",
+      "text": "Hope they add a global pal search / stash for Palworld 1.0. Managing boxes at endgame is rough. QoL please.",
+      "author_id": "10056",
+      "author_username": "box_manager_bo",
+      "author_name": "Box Manager Bo",
+      "created_at": "2026-07-15T22:56:00.000Z",
+      "public_metrics": { "like_count": 1500, "retweet_count": 280, "reply_count": 110 }
     },
     {
       "id": "pw1k_creator_012",
@@ -126,22 +555,31 @@
       "public_metrics": { "like_count": 890, "retweet_count": 70, "reply_count": 60 }
     },
     {
-      "id": "pw1k_bug_fps_014",
-      "text": "Palworld 1.0 FPS stutter in dens on PC even on low settings. Not a full crash but the glitch makes combat rough.",
-      "author_id": "10014",
-      "author_username": "frame_chaser",
-      "author_name": "Frame Chaser",
-      "created_at": "2026-07-15T18:44:33.000Z",
-      "public_metrics": { "like_count": 198, "retweet_count": 22, "reply_count": 31 }
+      "id": "pw1k_creator_055",
+      "text": "Palworld 1.0 speedrun route for new story beats — full guide on YouTube tonight. https://youtu.be/exampleSpeed",
+      "author_id": "10057",
+      "author_username": "framesaves",
+      "author_name": "FrameSaves",
+      "created_at": "2026-07-15T23:02:00.000Z",
+      "public_metrics": { "like_count": 2100, "retweet_count": 340, "reply_count": 88 }
     },
     {
-      "id": "pw1k_bug_xbox_015",
-      "text": "Game Pass Xbox: after Palworld 1.0 update, pals won't assign to mining. Broken AI pathing near the ore node.",
-      "author_id": "10015",
-      "author_username": "ore_overlord",
-      "author_name": "Ore Overlord",
-      "created_at": "2026-07-15T18:48:01.000Z",
-      "public_metrics": { "like_count": 455, "retweet_count": 77, "reply_count": 52 }
+      "id": "pw1k_creator_056",
+      "text": "Live right now: Palworld 1.0 boss rush + community raid on Twitch. New pals showcase at 9. Come hang!",
+      "author_id": "10058",
+      "author_username": "raid_radio",
+      "author_name": "Raid Radio",
+      "created_at": "2026-07-15T23:08:30.000Z",
+      "public_metrics": { "like_count": 640, "retweet_count": 55, "reply_count": 42 }
+    },
+    {
+      "id": "pw1k_creator_057",
+      "text": "TikTok: top 5 base layouts for Palworld 1.0 production. Go play it and tag me with yours.",
+      "author_id": "10059",
+      "author_username": "base_blueprint",
+      "author_name": "Base Blueprint",
+      "created_at": "2026-07-15T23:14:00.000Z",
+      "public_metrics": { "like_count": 3200, "retweet_count": 410, "reply_count": 150 }
     },
     {
       "id": "pw1k_dlq_force",
@@ -164,31 +602,22 @@
       "_force_fail_attempts": 2
     },
     {
-      "id": "pw1k_sentiment_016",
-      "text": "Palworld going 1.0 is wild. From early access chaos to full release energy. Proud of this community.",
-      "author_id": "10018",
-      "author_username": "longtime_tamer",
-      "author_name": "Longtime Tamer",
-      "created_at": "2026-07-15T18:55:40.000Z",
-      "public_metrics": { "like_count": 1200, "retweet_count": 140, "reply_count": 50 }
+      "id": "pw1k_noise_058",
+      "text": "if you think Palworld 1.0 is generic ark with pokemon fans seething you're on copium honestly",
+      "author_id": "10060",
+      "author_username": "debate_dan",
+      "author_name": "Debate Dan",
+      "created_at": "2026-07-15T23:20:00.000Z",
+      "public_metrics": { "like_count": 40, "retweet_count": 2, "reply_count": 55 }
     },
     {
-      "id": "pw1k_feature_017",
-      "text": "Please add cross-progression for Palworld 1.0 between Steam and Xbox. Would be a huge feature for my group.",
-      "author_id": "10019",
-      "author_username": "crossplay_carly",
-      "author_name": "Crossplay Carly",
-      "created_at": "2026-07-15T18:58:03.000Z",
-      "public_metrics": { "like_count": 3100, "retweet_count": 560, "reply_count": 280 }
-    },
-    {
-      "id": "pw1k_bug_ps5_018",
-      "text": "PS5 Palworld 1.0: random disconnect from multiplayer sessions, error code PW-2201. Happens mid-fight.",
-      "author_id": "10020",
-      "author_username": "lagspike_leo",
-      "author_name": "Lagspike Leo",
-      "created_at": "2026-07-15T19:01:27.000Z",
-      "public_metrics": { "like_count": 266, "retweet_count": 35, "reply_count": 48 }
+      "id": "pw1k_noise_059",
+      "text": "@someone people claiming the 1.0 update ruined everything lol nintendo shill energy",
+      "author_id": "10061",
+      "author_username": "quote_queen",
+      "author_name": "Quote Queen",
+      "created_at": "2026-07-15T23:25:00.000Z",
+      "public_metrics": { "like_count": 18, "retweet_count": 0, "reply_count": 12 }
     }
   ]
 }

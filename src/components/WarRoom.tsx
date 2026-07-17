@@ -275,6 +275,17 @@ export default function WarRoom() {
     });
   }
 
+  async function pollStream() {
+    await runAction("poll", async () => {
+      const res = await fetch("/api/ingest/poll", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Poll stream failed");
+      setToast(data.message || "Poll complete");
+      setLastAction(data.message);
+      await refreshAll();
+    });
+  }
+
   const postsByCategory = useMemo(() => {
     const map: Record<Category, Post[]> = {
       bug_report: [],
@@ -295,27 +306,53 @@ export default function WarRoom() {
   const llmSummaries = groups.filter((g) => g.insight?.source === "llm").length;
 
   return (
-    <div className="min-h-screen bg-[#0b0f14] text-zinc-100">
-      <header className="border-b border-white/10 bg-[#0d1219]/95 sticky top-0 z-20">
-        <div className="mx-auto max-w-5xl px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-emerald-400/90">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              War room
+    <div className="min-h-screen text-zinc-100">
+      <header className="header-bar sticky top-0 z-20">
+        <div className="page-wrap py-3.5 sm:py-4">
+          <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 flex items-start gap-3">
+              <div className="mt-0.5 hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 shrink-0">
+                <span className="logo-dot !w-2 !h-2" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-emerald-400/90">
+                  <span className="logo-dot sm:hidden" />
+                  War room
+                  <span className="text-zinc-600 font-normal normal-case tracking-normal">
+                    · live ops on X
+                  </span>
+                </div>
+                <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-white">
+                  {stats?.game || "Palworld"}{" "}
+                  <span className="text-zinc-500 font-medium">
+                    {stats?.event || "1.0"}
+                  </span>
+                </h1>
+                <p className="mt-0.5 text-sm text-zinc-500 max-w-md leading-relaxed">
+                  Ingest → cluster → priority → triage
+                </p>
+              </div>
             </div>
-            <h1 className="text-lg font-semibold tracking-tight">
-              {stats?.game || "Palworld"}{" "}
-              <span className="text-zinc-500 font-normal text-base">
-                {stats?.event || "1.0"}
-              </span>
-            </h1>
+            <nav className="flex flex-wrap items-center gap-1.5 shrink-0">
+              <Link href="/triage" className="btn btn-amber">
+                Triage lab
+              </Link>
+              <Link href="/ops" className="btn btn-primary">
+                Ops
+              </Link>
+              <a href="/api/export?format=json" className="btn btn-ghost">
+                Export
+              </a>
+            </nav>
           </div>
-          <div className="flex flex-wrap gap-2">
+
+          <div className="mt-3.5 toolbar">
+            <span className="section-label px-1.5 hidden sm:inline">Ingest</span>
             <ActionButton
               label="Live (~30)"
               busy={busy === "live"}
               onClick={() => void livePull({ maxResults: 30 })}
-              variant="accent"
+              variant="primary"
               title="Incident-focused Recent Search (~30 posts, LLM classify)"
             />
             <ActionButton
@@ -324,6 +361,14 @@ export default function WarRoom() {
               onClick={() => void livePull({ maxResults: 500 })}
               title="Paginated fetch up to 500 posts · mock classify"
             />
+            <ActionButton
+              label="Poll stream"
+              busy={busy === "poll"}
+              onClick={() => void pollStream()}
+              title="Near-realtime Recent Search poll (since_id cursor)"
+            />
+            <span className="toolbar-sep hidden sm:block" />
+            <span className="section-label px-1.5 hidden sm:inline">Local</span>
             <ActionButton
               label="Fixtures"
               busy={busy === "fixtures"}
@@ -334,36 +379,37 @@ export default function WarRoom() {
               busy={busy === "reset"}
               onClick={() => void loadFixtures(true)}
             />
+            <span className="toolbar-sep hidden sm:block" />
             <ActionButton
               label="Regen summaries"
               busy={busy === "regen" || groupsLoading}
               onClick={() => void regenerateSummaries()}
               title="Re-run LLM summary + sentiment for issue groups"
             />
-            <Link
-              href="/triage"
-              className="text-xs sm:text-sm rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-100 px-2.5 py-1.5"
-            >
-              QA triage lab
-            </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-5 space-y-5">
-        {(toast || error || lastAction) && (
-          <div className="space-y-1.5">
-            {toast && <Banner tone="ok">{toast}</Banner>}
-            {error && <Banner tone="err">{error}</Banner>}
-            {lastAction && (
-              <p className="text-[11px] text-zinc-600 font-mono truncate">
-                {lastAction}
-              </p>
-            )}
+      <main className="page-wrap py-7 space-y-7">
+        {error && (
+          <div className="banner-err flex items-start justify-between gap-3">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => setError(null)}
+              className="text-red-300/70 hover:text-red-200 text-xs shrink-0"
+            >
+              Dismiss
+            </button>
           </div>
         )}
+        {lastAction && (
+          <p className="text-[11px] text-zinc-600 font-mono truncate -mt-4 px-0.5">
+            {lastAction}
+          </p>
+        )}
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <Stat label="Issue groups" value={groups.length} />
           <Stat
             label="LLM summaries"
@@ -378,186 +424,239 @@ export default function WarRoom() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 border-b border-white/10">
-          {(
-            [
-              ["groups", "Issue groups"],
-              ["feed", "Signal feed"],
-              ["dlq", `DLQ (${stats?.posts_dlq ?? 0})`],
-              ["ops", "Ops"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className={`px-3 py-2 text-sm border-b-2 -mb-px ${
-                tab === id
-                  ? "border-sky-400 text-sky-200"
-                  : "border-transparent text-zinc-500 hover:text-zinc-300"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <div>
+          <div className="flex flex-wrap items-center gap-0.5 border-b divider">
+            {(
+              [
+                ["groups", "Issue groups"],
+                ["feed", "Signal feed"],
+                ["dlq", `DLQ (${stats?.posts_dlq ?? 0})`],
+                ["ops", "Shortcuts"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                className={`nav-tab ${tab === id ? "nav-tab-active" : ""}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
 
-        {tab === "groups" && (
-          <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-zinc-400">
-                Ranked <strong className="text-zinc-300">video/media first</strong>,
-                then evidence score. Game-breaking filter hides weak keyword
-                false positives.
-                {groupsLoading && (
-                  <span className="text-sky-400/80"> Summarizing…</span>
-                )}
-              </p>
-              <div className="flex flex-wrap gap-1 text-xs">
-                {(
-                  [
-                    ["all", "All"],
-                    ["x_api", "Live X"],
-                    ["fixture", "Fixtures"],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setSourceFilter(id);
-                      setOpenGroupId(null);
-                    }}
-                    className={`rounded-full px-2.5 py-1 border ${
-                      sourceFilter === id
-                        ? "border-sky-500/50 bg-sky-500/15 text-sky-200"
-                        : "border-white/10 text-zinc-500 hover:text-zinc-300"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGameBreakingOnly((v) => !v);
-                    setOpenGroupId(null);
-                  }}
-                  className={`rounded-full px-2.5 py-1 border ${
-                    gameBreakingOnly
-                      ? "border-red-500/50 bg-red-500/15 text-red-200"
-                      : "border-white/10 text-zinc-500 hover:text-zinc-300"
-                  }`}
-                  title="Media + high evidence score first; hide weak keyword FPs"
-                >
-                  Game-breaking
-                </button>
-              </div>
-            </div>
-
-            {groups.length === 0 && !groupsLoading && (
-              <Empty>
-                No incidents yet. Run <strong>Live incidents</strong> or load
-                fixtures.
-              </Empty>
-            )}
-
-            <div className="space-y-2">
-              {groups.map((g) => (
-                <GroupRow
-                  key={g.id}
-                  group={g}
-                  open={openGroupId === g.id}
-                  onToggle={() =>
-                    setOpenGroupId((cur) => (cur === g.id ? null : g.id))
-                  }
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {tab === "feed" && (
-          <section className="space-y-4">
-            <p className="text-sm text-zinc-400">
-              Classified posts by lane (not clustered).
-            </p>
-            <div className="grid sm:grid-cols-2 gap-3">
-              {CATEGORY_ORDER.map((cat) => (
-                <div
-                  key={cat}
-                  className="rounded-xl border border-white/10 bg-white/[0.02] overflow-hidden"
-                >
-                  <div className="px-3 py-2 border-b border-white/10 flex justify-between text-sm">
-                    <span>{CATEGORY_LABEL[cat]}</span>
-                    <span className="text-zinc-500">
-                      {postsByCategory[cat].length}
+          <div className="pt-5">
+            {tab === "groups" && (
+              <section className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <p className="text-sm text-zinc-500 leading-relaxed max-w-xl">
+                    Ranked by{" "}
+                    <span className="text-zinc-300">
+                      priority · media · evidence
                     </span>
-                  </div>
-                  <div className="max-h-72 overflow-y-auto p-2 space-y-2">
-                    {postsByCategory[cat].slice(0, 20).map((p) => (
-                      <FeedPost key={p.id} post={p} />
+                    . Toggle game-breaking to hide weak keyword noise.
+                    {groupsLoading && (
+                      <span className="text-sky-400/90"> Summarizing…</span>
+                    )}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        ["all", "All"],
+                        ["x_api", "Live X"],
+                        ["fixture", "Fixtures"],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => {
+                          setSourceFilter(id);
+                          setOpenGroupId(null);
+                        }}
+                        className={`pill ${sourceFilter === id ? "pill-active" : ""}`}
+                      >
+                        {label}
+                      </button>
                     ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGameBreakingOnly((v) => !v);
+                        setOpenGroupId(null);
+                      }}
+                      className={`pill ${gameBreakingOnly ? "pill-danger" : ""}`}
+                      aria-pressed={gameBreakingOnly}
+                      title="Media + high evidence score first; hide weak keyword FPs"
+                    >
+                      Game-breaking
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
 
-        {tab === "dlq" && (
-          <section className="space-y-3">
-            {(board?.dlq || []).length === 0 && (
-              <Empty>DLQ empty — pipeline healthy.</Empty>
+                {groupsLoading && groups.length === 0 && (
+                  <div className="space-y-2">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="group-row p-4 space-y-2">
+                        <div className="skeleton h-4 w-2/5" />
+                        <div className="skeleton h-3 w-4/5" />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {groups.length === 0 && !groupsLoading && (
+                  <Empty>
+                    No incidents yet. Run <strong className="text-zinc-300">Live (~30)</strong> or
+                    load fixtures to populate the board.
+                  </Empty>
+                )}
+
+                <div className="space-y-2.5">
+                  {groups.map((g) => (
+                    <GroupRow
+                      key={g.id}
+                      group={g}
+                      open={openGroupId === g.id}
+                      onToggle={() =>
+                        setOpenGroupId((cur) => (cur === g.id ? null : g.id))
+                      }
+                    />
+                  ))}
+                </div>
+              </section>
             )}
-            {(board?.dlq || []).map((item) => (
-              <div
-                key={item.id}
-                className="rounded-xl border border-red-500/25 bg-red-950/15 p-3 space-y-2"
-              >
-                <p className="text-sm line-clamp-3">{item.text}</p>
-                <p className="text-xs text-red-300/70 font-mono">{item.error}</p>
-                <button
-                  type="button"
-                  disabled={busy === `dlq-${item.id}`}
-                  onClick={() => void reprocess(item)}
-                  className="text-xs rounded-lg border border-red-500/40 bg-red-500/15 px-3 py-1.5"
-                >
-                  Reprocess
-                </button>
-              </div>
-            ))}
-          </section>
-        )}
 
-        {tab === "ops" && (
-          <section className="rounded-xl border border-white/10 bg-white/[0.02] p-4 space-y-3 text-sm text-zinc-400">
-            <h2 className="text-zinc-200 font-medium">How insights work</h2>
-            <ul className="list-disc pl-5 space-y-1.5">
-              <li>
-                Heuristic cluster by symptom + platform (crash, overheat, FPS…)
-              </li>
-              <li>
-                Free LLM (Groq) writes group <strong className="text-zinc-200">summary</strong>{" "}
-                and <strong className="text-zinc-200">sentiment</strong> for
-                reports in that cluster
-              </li>
-              <li>Results cached by group membership (tweet ids) — use Regen to refresh</li>
-              <li>
-                Idempotency / retry / DLQ still under Ops & DLQ tabs
-              </li>
-            </ul>
-            <p className="text-xs text-zinc-600 font-mono">
-              llm_available={String(groupsMeta.llm_available)} · classifier=
-              {stats?.classifier_mode}
-            </p>
-          </section>
-        )}
+            {tab === "feed" && (
+              <section className="space-y-4">
+                <p className="text-sm text-zinc-500">
+                  Classified posts by lane (not clustered).
+                </p>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {CATEGORY_ORDER.map((cat) => (
+                    <div key={cat} className="panel">
+                      <div className="panel-head">
+                        <span>{CATEGORY_LABEL[cat]}</span>
+                        <span className="text-zinc-500 text-xs tabular-nums font-normal">
+                          {postsByCategory[cat].length}
+                        </span>
+                      </div>
+                      <div className="max-h-72 overflow-y-auto p-2.5 space-y-2">
+                        {postsByCategory[cat].length === 0 ? (
+                          <p className="text-xs text-zinc-600 py-4 text-center">
+                            Empty lane
+                          </p>
+                        ) : (
+                          postsByCategory[cat].slice(0, 20).map((p) => (
+                            <FeedPost key={p.id} post={p} />
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
-        <footer className="pt-2 pb-8 text-center text-[11px] text-zinc-600">
-          Grouped incidents · LLM summary + sentiment · hybrid X ingest
+            {tab === "dlq" && (
+              <section className="space-y-3">
+                {(board?.dlq || []).length === 0 && (
+                  <Empty>DLQ empty — pipeline healthy.</Empty>
+                )}
+                {(board?.dlq || []).map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-red-500/25 bg-red-950/20 p-4 space-y-2.5"
+                  >
+                    <p className="text-sm line-clamp-3 text-zinc-200 leading-relaxed">
+                      {item.text}
+                    </p>
+                    <p className="text-xs text-red-300/70 font-mono break-all">
+                      {item.error}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={busy === `dlq-${item.id}`}
+                      onClick={() => void reprocess(item)}
+                      className="btn btn-danger"
+                    >
+                      {busy === `dlq-${item.id}` ? "…" : "Reprocess"}
+                    </button>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {tab === "ops" && (
+              <section className="glass rounded-2xl p-6 space-y-5 text-sm text-zinc-400">
+                <div>
+                  <h2 className="text-zinc-100 font-medium text-base">
+                    Shortcuts
+                  </h2>
+                  <p className="text-xs text-zinc-500 mt-1">
+                    Jump to specialized views for QA and live operations.
+                  </p>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <Link
+                    href="/triage"
+                    className="glass rounded-xl p-4 hover:border-amber-500/35 transition-all hover:shadow-[0_8px_28px_rgba(0,0,0,0.2)] block group"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-amber-400/80" />
+                      <div className="text-amber-100 font-medium text-sm group-hover:text-amber-50">
+                        QA triage lab
+                      </div>
+                    </div>
+                    <p className="text-xs text-zinc-500 mt-1.5 leading-relaxed pl-4">
+                      Priority queue, LLM repro packs, draft replies, threads.
+                    </p>
+                  </Link>
+                  <Link
+                    href="/ops"
+                    className="glass rounded-xl p-4 hover:border-sky-500/35 transition-all hover:shadow-[0_8px_28px_rgba(0,0,0,0.2)] block group"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-sky-400/80" />
+                      <div className="text-sky-100 font-medium text-sm group-hover:text-sky-50">
+                        Ops control tower
+                      </div>
+                    </div>
+                    <p className="text-xs text-zinc-500 mt-1.5 leading-relaxed pl-4">
+                      Credits, poll-stream, snapshots, export, author enrich.
+                    </p>
+                  </Link>
+                </div>
+                <ul className="space-y-2 text-xs border-t border-white/[0.06] pt-4">
+                  <li className="flex gap-2">
+                    <span className="text-zinc-600">→</span>
+                    Clusters use symptom + platform; LLM writes summary &amp;
+                    sentiment
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-zinc-600">→</span>
+                    Priority = evidence × anger × volume × creators × media
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-zinc-600">→</span>
+                    Regen summaries refreshes cached LLM insights
+                  </li>
+                </ul>
+              </section>
+            )}
+          </div>
+        </div>
+
+        <footer className="pt-2 pb-12 text-center text-[11px] text-zinc-600 tracking-wide">
+          War room · triage · ops · built on the X API
         </footer>
       </main>
+
+      {(toast || error) && (
+        <div className="toast-stack">
+          {toast && <div className="toast-item ok">{toast}</div>}
+        </div>
+      )}
     </div>
   );
 }
@@ -580,52 +679,87 @@ function GroupRow({
     (insight?.reports || []).map((r) => [r.tweet_id, r] as const),
   );
 
+  const pl = group.priority_label;
+  const stripClass =
+    pl === "P0"
+      ? "priority-strip-p0"
+      : pl === "P1"
+        ? "priority-strip-p1"
+        : pl === "P2"
+          ? "priority-strip-p2"
+          : pl
+            ? "priority-strip-p3"
+            : "";
+
   return (
     <div
-      className={`rounded-xl border overflow-hidden ${
-        open
-          ? "border-sky-500/35 bg-sky-950/20"
-          : "border-white/10 bg-white/[0.02] hover:border-white/20"
-      }`}
+      className={`group-row relative ${open ? "group-row-open" : ""}`}
     >
+      {stripClass && <div className={`priority-strip ${stripClass}`} />}
       <button
         type="button"
         onClick={onToggle}
-        className="w-full text-left px-3.5 py-3 flex gap-3 items-start"
+        className="w-full text-left px-4 py-3.5 flex gap-3 items-start pl-5"
       >
         <span
-          className={`mt-0.5 text-zinc-500 transition-transform ${open ? "rotate-90" : ""}`}
+          className={`mt-1 text-zinc-600 text-[10px] transition-transform duration-150 ${open ? "rotate-90 text-sky-400" : ""}`}
         >
           ▸
         </span>
-        <div className="flex-1 min-w-0 space-y-1.5">
+        <div className="flex-1 min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-medium text-sm text-zinc-100">{title}</span>
+            <span className="font-medium text-sm text-zinc-50 tracking-tight">
+              {title}
+            </span>
+            {group.priority_label && (
+              <span
+                className={`text-[10px] font-semibold uppercase tracking-wide border rounded-md px-1.5 py-0.5 ${
+                  group.priority_label === "P0"
+                    ? "bg-red-500/25 text-red-200 border-red-500/40"
+                    : group.priority_label === "P1"
+                      ? "bg-orange-500/20 text-orange-200 border-orange-500/40"
+                      : "bg-white/10 text-zinc-300 border-white/15"
+                }`}
+              >
+                {group.priority_label}
+                {typeof group.priority === "number" ? ` ${group.priority}` : ""}
+              </span>
+            )}
+            {(group.creator_count ?? 0) > 0 && (
+              <span className="text-[10px] rounded-full bg-violet-500/20 text-violet-200 px-2 py-0.5 border border-violet-500/20">
+                ★ creator ×{group.creator_count}
+              </span>
+            )}
+            {(group.anger_velocity ?? 0) > 0.1 && (
+              <span className="text-[10px] rounded-full bg-red-500/15 text-red-300 px-2 py-0.5 border border-red-500/20">
+                ↑ anger
+              </span>
+            )}
             <span
-              className={`text-[10px] uppercase tracking-wide border rounded px-1.5 py-0.5 ${severityClass(group.severity)}`}
+              className={`text-[10px] uppercase tracking-wide border rounded-md px-1.5 py-0.5 ${severityClass(group.severity)}`}
             >
               {group.severity}
             </span>
             <span
-              className={`text-[10px] border rounded px-1.5 py-0.5 ${sentimentClass(sentiment)}`}
+              className={`text-[10px] border rounded-md px-1.5 py-0.5 ${sentimentClass(sentiment)}`}
             >
               {sentimentLabel}
             </span>
-            <span className="text-[10px] border border-white/15 rounded px-1.5 py-0.5 text-zinc-400">
+            <span className="text-[10px] border border-white/12 rounded-md px-1.5 py-0.5 text-zinc-400">
               {group.platform === "mixed"
                 ? "mixed"
                 : String(group.platform).replace("_", " ")}
             </span>
-            <span className="text-[10px] rounded-full bg-white/10 px-2 py-0.5 text-zinc-300 tabular-nums">
+            <span className="text-[10px] rounded-full bg-white/[0.08] px-2 py-0.5 text-zinc-300 tabular-nums">
               {group.count} report{group.count === 1 ? "" : "s"}
             </span>
             {group.incidents.some((i) => i.has_video) && (
-              <span className="text-[10px] rounded-full bg-fuchsia-500/20 text-fuchsia-200 px-2 py-0.5">
+              <span className="text-[10px] rounded-full bg-fuchsia-500/20 text-fuchsia-200 px-2 py-0.5 border border-fuchsia-500/20">
                 ▶ video
               </span>
             )}
             {group.incidents.some((i) => i.has_photo && !i.has_video) && (
-              <span className="text-[10px] rounded-full bg-indigo-500/20 text-indigo-200 px-2 py-0.5">
+              <span className="text-[10px] rounded-full bg-indigo-500/20 text-indigo-200 px-2 py-0.5 border border-indigo-500/20">
                 photo
               </span>
             )}
@@ -635,14 +769,14 @@ function GroupRow({
                 ...group.incidents.map((i) => i.evidence_score || 0),
               );
               return maxScore > 0 ? (
-                <span className="text-[10px] rounded-full bg-white/10 text-zinc-400 px-2 py-0.5 tabular-nums">
+                <span className="text-[10px] rounded-full bg-white/[0.06] text-zinc-400 px-2 py-0.5 tabular-nums">
                   evidence {maxScore}
                 </span>
               ) : null;
             })()}
             {(group.nearDuplicatesSuppressed ?? 0) > 0 && (
               <span
-                className="text-[10px] rounded-full bg-amber-500/15 text-amber-200/90 px-2 py-0.5"
+                className="text-[10px] rounded-full bg-amber-500/15 text-amber-200/90 px-2 py-0.5 border border-amber-500/15"
                 title="Same author + nearly identical text (different tweet ids)"
               >
                 −{group.nearDuplicatesSuppressed} near-dupe
@@ -650,7 +784,9 @@ function GroupRow({
               </span>
             )}
             {insight?.source === "llm" ? (
-              <span className="text-[10px] text-emerald-400/90">llm</span>
+              <span className="text-[10px] text-emerald-400/80 font-medium">
+                llm
+              </span>
             ) : (
               <span className="text-[10px] text-zinc-600">mock</span>
             )}
@@ -665,9 +801,9 @@ function GroupRow({
       </button>
 
       {open && (
-        <div className="border-t border-white/10 bg-black/25 px-3 py-2 space-y-2">
-          <p className="text-[11px] text-zinc-500 px-1">
-            Reports in this cluster · per-tweet sentiment from same LLM pass
+        <div className="border-t border-white/[0.07] bg-black/35 px-3.5 py-3.5 space-y-2.5">
+          <p className="section-label px-1">
+            Reports in cluster · per-tweet sentiment
           </p>
           {group.incidents.map((inc) => (
             <IncidentDetail
@@ -711,20 +847,20 @@ function IncidentDetail({
 }) {
   const href = tweetUrl(incident.tweet_id, incident.author_username);
   return (
-    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5 space-y-1.5">
+    <article className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3.5 space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <span
-          className={`text-[10px] border rounded px-1.5 py-0.5 ${severityClass(incident.severity)}`}
+          className={`text-[10px] border rounded-md px-1.5 py-0.5 ${severityClass(incident.severity)}`}
         >
           {incident.severity}
         </span>
         {incident.has_video && (
-          <span className="text-[10px] rounded bg-fuchsia-500/20 text-fuchsia-200 px-1.5 py-0.5">
+          <span className="text-[10px] rounded-md bg-fuchsia-500/20 text-fuchsia-200 px-1.5 py-0.5 border border-fuchsia-500/20">
             ▶ video
           </span>
         )}
         {incident.has_photo && !incident.has_video && (
-          <span className="text-[10px] rounded bg-indigo-500/20 text-indigo-200 px-1.5 py-0.5">
+          <span className="text-[10px] rounded-md bg-indigo-500/20 text-indigo-200 px-1.5 py-0.5 border border-indigo-500/20">
             photo
           </span>
         )}
@@ -736,25 +872,25 @@ function IncidentDetail({
           )}
         {reportSentiment && (
           <span
-            className={`text-[10px] border rounded px-1.5 py-0.5 ${sentimentClass(reportSentiment.sentiment)}`}
+            className={`text-[10px] border rounded-md px-1.5 py-0.5 ${sentimentClass(reportSentiment.sentiment)}`}
           >
             {reportSentiment.sentiment}
             {reportSentiment.note ? ` · ${reportSentiment.note}` : ""}
           </span>
         )}
         <span
-          className={`text-[10px] border rounded px-1.5 py-0.5 ${sourceBadge(incident.source)}`}
+          className={`text-[10px] border rounded-md px-1.5 py-0.5 ${sourceBadge(incident.source)}`}
         >
           {incident.source}
         </span>
       </div>
-      <h3 className="text-sm text-zinc-100 leading-snug">
+      <h3 className="text-sm text-zinc-100 leading-snug tracking-tight">
         {href ? (
           <a
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-sky-300 hover:underline"
+            className="hover:text-sky-300 hover:underline underline-offset-2"
           >
             {incident.title}
           </a>
@@ -762,10 +898,14 @@ function IncidentDetail({
           incident.title
         )}
       </h3>
-      <p className="text-xs text-zinc-500 line-clamp-2">{incident.summary}</p>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
-        <span className="font-mono">@{incident.author_username}</span>
-        <div className="flex items-center gap-2">
+      <p className="text-xs text-zinc-500 line-clamp-2 leading-relaxed">
+        {incident.summary}
+      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 pt-0.5">
+        <span className="font-mono text-zinc-400">
+          @{incident.author_username}
+        </span>
+        <div className="flex items-center gap-2.5">
           <span>{formatTime(incident.created_at)}</span>
           <TweetLink
             tweetId={incident.tweet_id}
@@ -780,18 +920,25 @@ function IncidentDetail({
 function FeedPost({ post }: { post: Post }) {
   const href = tweetUrl(post.tweet_id, post.author_username);
   return (
-    <article className="rounded-lg border border-white/10 bg-black/20 p-2 space-y-1">
-      <div className="flex justify-between gap-2">
-        <span className="text-xs text-zinc-300">@{post.author_username}</span>
+    <article className="rounded-lg border border-white/[0.07] bg-black/25 p-2.5 space-y-1.5 hover:border-white/12 transition-colors">
+      <div className="flex justify-between gap-2 items-center">
+        <span className="text-xs text-zinc-300 font-mono">
+          @{post.author_username}
+        </span>
         <span
-          className={`text-[10px] border rounded px-1 ${sourceBadge(post.source)}`}
+          className={`text-[10px] border rounded-md px-1.5 py-0.5 ${sourceBadge(post.source)}`}
         >
           {post.source}
         </span>
       </div>
-      <p className="text-xs text-zinc-400 line-clamp-3">
+      <p className="text-xs text-zinc-400 line-clamp-3 leading-relaxed">
         {href ? (
-          <a href={href} target="_blank" rel="noopener noreferrer">
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-zinc-300"
+          >
             {post.text}
           </a>
         ) : (
@@ -815,13 +962,18 @@ function Stat({
   small?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wide text-zinc-500">
+    <div className="stat-card">
+      <div className="text-[10px] font-medium uppercase tracking-[0.1em] text-zinc-500">
         {label}
-        {hint && <span className="text-zinc-600"> · {hint}</span>}
+        {hint && (
+          <span className="text-zinc-600 font-normal normal-case tracking-normal">
+            {" "}
+            · {hint}
+          </span>
+        )}
       </div>
       <div
-        className={`mt-0.5 font-semibold tabular-nums ${small ? "text-xs break-all" : "text-xl"}`}
+        className={`mt-2 font-semibold tabular-nums tracking-tight text-white ${small ? "text-xs break-all leading-snug" : "text-2xl"}`}
       >
         {value}
       </div>
@@ -830,31 +982,7 @@ function Stat({
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-zinc-500">
-      {children}
-    </div>
-  );
-}
-
-function Banner({
-  children,
-  tone,
-}: {
-  children: React.ReactNode;
-  tone: "ok" | "err";
-}) {
-  return (
-    <div
-      className={`rounded-lg border px-3 py-2 text-sm ${
-        tone === "ok"
-          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-          : "border-red-500/30 bg-red-500/10 text-red-200"
-      }`}
-    >
-      {children}
-    </div>
-  );
+  return <div className="empty-state">{children}</div>;
 }
 
 function ActionButton({
@@ -867,22 +995,27 @@ function ActionButton({
   label: string;
   onClick: () => void;
   busy?: boolean;
-  variant?: "default" | "accent";
+  variant?: "default" | "primary" | "accent";
   title?: string;
 }) {
-  const styles =
-    variant === "accent"
-      ? "bg-sky-500/15 hover:bg-sky-500/25 border-sky-500/40 text-sky-100"
-      : "bg-white/5 hover:bg-white/10 border-white/15 text-zinc-200";
+  const v =
+    variant === "primary" || variant === "accent" ? "btn-primary" : "";
   return (
     <button
       type="button"
       title={title}
       disabled={busy}
       onClick={onClick}
-      className={`text-xs sm:text-sm rounded-lg border px-2.5 py-1.5 disabled:opacity-50 ${styles}`}
+      className={`btn ${v}`}
     >
-      {busy ? "…" : label}
+      {busy ? (
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
+          …
+        </span>
+      ) : (
+        label
+      )}
     </button>
   );
 }

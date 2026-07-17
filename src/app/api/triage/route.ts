@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { hasLlmKey } from "@/lib/llm";
+import { enrichGroupsWithPriority } from "@/lib/pipeline/enrich-groups";
 import { buildEnrichedGroups } from "@/lib/pipeline/group-insights";
 import { listIncidentsWithBody } from "@/lib/pipeline/queries";
 
@@ -7,6 +8,7 @@ export const runtime = "nodejs";
 
 /**
  * High-signal bug clusters for QA triage / repro lab.
+ * Includes priority score (evidence × sentiment × creator × velocity).
  * Query: ?source=x_api|all|fixture&gameBreaking=1
  */
 export async function GET(request: Request) {
@@ -29,28 +31,13 @@ export async function GET(request: Request) {
     );
   }
 
-  // Prefer high rank for triage list
-  incidents.sort(
-    (a, b) => (b.rank_boost || 0) - (a.rank_boost || 0),
-  );
+  incidents.sort((a, b) => (b.rank_boost || 0) - (a.rank_boost || 0));
 
-  const groups = await buildEnrichedGroups(incidents, {
+  const base = await buildEnrichedGroups(incidents, {
     useLlm: true,
     maxLlmGroups: 8,
   });
-
-  // Sort groups for triage: video/evidence first
-  groups.sort((a, b) => {
-    const score = (g: (typeof groups)[0]) => {
-      const maxEv = Math.max(
-        0,
-        ...g.incidents.map((i) => i.evidence_score || 0),
-      );
-      const vid = g.incidents.some((i) => i.has_video) ? 1000 : 0;
-      return vid + maxEv * 10 + g.count;
-    };
-    return score(b) - score(a);
-  });
+  const groups = enrichGroupsWithPriority(base);
 
   return NextResponse.json({
     groups,
